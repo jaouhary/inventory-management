@@ -1,9 +1,12 @@
 <template>
-  <div class="language-switcher">
+  <div class="language-switcher" @focusout="handleFocusOut">
     <button
       class="language-button"
+      type="button"
+      aria-haspopup="true"
+      :aria-expanded="isDropdownOpen ? 'true' : 'false'"
+      :aria-label="localeName"
       @click="toggleDropdown"
-      @blur="handleBlur"
     >
       <svg
         width="20"
@@ -37,6 +40,8 @@
         class="dropdown-item"
         :class="{ active: currentLocale === locale }"
         @mousedown.prevent="selectLanguage(locale)"
+        @keydown.enter.prevent="selectLanguage(locale)"
+        @keydown.space.prevent="selectLanguage(locale)"
       >
         <span class="language-name">{{ getLanguageName(locale) }}</span>
         <svg
@@ -75,7 +80,10 @@ const toggleDropdown = () => {
   isDropdownOpen.value = !isDropdownOpen.value
 }
 
-const handleBlur = () => {
+const handleFocusOut = (e) => {
+  // Keyboard users tab from the trigger into the menu items; that must not close the menu.
+  // Only close when focus leaves the whole component.
+  if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return
   // Delay to allow mousedown events on dropdown items to fire first
   setTimeout(() => {
     isDropdownOpen.value = false
@@ -93,55 +101,66 @@ const selectLanguage = (locale) => {
   position: relative;
 }
 
+/* Trigger sits on the dark sidebar, so it is styled for dark backgrounds. */
 .language-button {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.875rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  gap: var(--space-3);
+  height: 40px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: 1px solid var(--sidebar-border);
+  border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background var(--transition-fast);
   font-family: inherit;
-  font-size: 0.875rem;
-  color: #334155;
+  font-size: var(--text-sm);
+  color: var(--sidebar-text);
 }
 
 .language-button:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--sidebar-item-hover);
+  color: var(--sidebar-text-active);
+}
+
+.language-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--sidebar-accent);
 }
 
 .globe-icon {
-  color: #64748b;
   flex-shrink: 0;
 }
 
 .language-label {
-  font-weight: 500;
+  flex: 1;
+  text-align: left;
+  font-weight: var(--weight-medium);
 }
 
 .chevron {
-  color: #64748b;
-  transition: transform 0.2s ease;
   flex-shrink: 0;
+  transition: transform var(--transition-base);
+  /* Menu opens upward, so the chevron points up when closed and flips when open. */
+  transform: rotate(180deg);
 }
 
 .chevron-open {
-  transform: rotate(180deg);
+  transform: rotate(0deg);
 }
 
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
+  /* Trigger lives at the bottom of the sidebar: open upward so the menu stays on screen. */
+  bottom: calc(100% + var(--space-2));
+  left: 0;
   min-width: 160px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: var(--z-dropdown);
   overflow: hidden;
 }
 
@@ -179,5 +198,23 @@ const selectLanguage = (locale) => {
 .check-icon {
   color: #2563eb;
   flex-shrink: 0;
+}
+
+/* Collapsed sidebar rail (user toggle or tablet default): hide text, keep the aria-label on the
+   button, and open the menu to the right of the rail. The class lives on App's shell. Do NOT wrap it in :global(): Vue's scoped compiler drops everything after :global(...), which turned these rules into ".sidebar-collapsed { display: none }" and blanked the app. Scoped CSS only attributes the last compound, so the ancestor class still matches.
+   Not applied below 768px, where the drawer shows full labels. */
+.sidebar-collapsed .language-button {
+  justify-content: center;
+  padding: 0;
+  border-color: transparent;
+}
+.sidebar-collapsed .language-label,
+.sidebar-collapsed .chevron {
+  display: none;
+}
+.sidebar-collapsed .dropdown-menu {
+  /* clear the footer padding and the rail edge; the sidebar has no overflow clipping */
+  left: calc(100% + var(--space-3) + var(--space-2));
+  bottom: 0;
 }
 </style>

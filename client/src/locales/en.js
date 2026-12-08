@@ -6,6 +6,11 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    reports: 'Reports',
+    main: 'Main navigation',
+    toggleMenu: 'Toggle navigation menu',
+    collapseSidebar: 'Collapse sidebar',
+    expandSidebar: 'Expand sidebar',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -309,6 +314,36 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Purchase order modal
+  purchaseOrder: {
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order',
+    sku: 'SKU',
+    shortage: 'Shortage',
+    poNumber: 'PO Number',
+    status: 'Status',
+    supplier: 'Supplier Name',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost',
+    total: 'Total',
+    expectedDelivery: 'Expected Delivery Date',
+    createdDate: 'Created',
+    notes: 'Notes',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    notFound: 'No purchase order found for this item.',
+    loadFailed: 'Failed to load purchase order.',
+    createFailed: 'Failed to create purchase order.',
+    createPO: 'Create PO',
+    viewPO: 'View PO',
+    errors: {
+      supplier: 'Supplier name is required.',
+      quantity: 'Enter a whole number of at least 1.',
+      unitCost: 'Enter a unit cost greater than 0.',
+      date: 'Select an expected delivery date.'
+    }
   },
 
   // Common

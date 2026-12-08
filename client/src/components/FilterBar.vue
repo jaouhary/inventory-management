@@ -101,35 +101,32 @@ export default {
 </script>
 
 <style scoped>
+/* Sticky positioning is owned by the app shell's .topbar, which wraps this component.
+   Making this sticky too would double-stick and overlap, so it is a plain block here. */
 .filters-bar {
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-  padding: 0.75rem 0;
-  position: sticky;
-  top: 70px;
-  z-index: 90;
+  padding: var(--space-3) 0;
 }
 
 .filters-container {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0 2rem;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .filters-grid {
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap; /* keeps the bar usable in the narrower content area next to the sidebar */
+  gap: var(--space-2) var(--space-4);
   flex: 1;
 }
 
 .filter-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .filter-group label {
@@ -156,10 +153,10 @@ export default {
   border-color: #94a3b8;
 }
 
-.filter-select:focus {
+.filter-select:focus-visible {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: var(--color-accent);
+  box-shadow: var(--focus-ring);
 }
 
 .reset-filters-btn {
@@ -190,5 +187,18 @@ export default {
 .reset-filters-btn svg {
   width: 18px;
   height: 18px;
+}
+
+/* On phones the 140px min-width selects overflow at ~320px; let them share the row instead. */
+@media (max-width: 767px) {
+  .filter-group {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .filter-select {
+    min-width: 0;
+    width: 100%;
+    flex: 1;
+  }
 }
 </style>
