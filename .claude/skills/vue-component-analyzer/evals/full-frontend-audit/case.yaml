@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: full-frontend-audit
+expected_outcome: |
+  A ranked written report in vue-analysis.md covering verified performance and reuse findings across client/src with file:line references and concrete fixes that reuse existing project helpers, and no source files modified.
