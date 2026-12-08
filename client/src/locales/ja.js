@@ -6,6 +6,11 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    reports: 'レポート',
+    main: 'メインナビゲーション',
+    toggleMenu: 'ナビゲーションメニューを切り替え',
+    collapseSidebar: 'サイドバーを折りたたむ',
+    expandSidebar: 'サイドバーを展開',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -309,6 +314,36 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // 発注書モーダル
+  purchaseOrder: {
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    sku: 'SKU',
+    shortage: '不足数',
+    poNumber: '発注番号',
+    status: 'ステータス',
+    supplier: '仕入先名',
+    quantity: '数量',
+    unitCost: '単価',
+    total: '合計',
+    expectedDelivery: '納品予定日',
+    createdDate: '作成日',
+    notes: '備考',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    notFound: 'この商品の発注書が見つかりません。',
+    loadFailed: '発注書の読み込みに失敗しました。',
+    createFailed: '発注書の作成に失敗しました。',
+    createPO: '発注書作成',
+    viewPO: '発注書を表示',
+    errors: {
+      supplier: '仕入先名は必須です。',
+      quantity: '1以上の整数を入力してください。',
+      unitCost: '0より大きい単価を入力してください。',
+      date: '納品予定日を選択してください。'
+    }
   },
 
   // Common

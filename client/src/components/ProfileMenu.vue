@@ -1,9 +1,12 @@
 <template>
-  <div class="profile-menu">
+  <div class="profile-menu" @focusout="handleFocusOut">
     <button
       class="profile-button"
+      type="button"
+      aria-haspopup="true"
+      :aria-expanded="isDropdownOpen ? 'true' : 'false'"
+      :aria-label="currentUser.name"
       @click="toggleDropdown"
-      @blur="handleBlur"
     >
       <div class="avatar">
         {{ getInitials(currentUser.name) }}
@@ -37,6 +40,8 @@
       <button
         class="dropdown-item"
         @mousedown.prevent="showProfileDetails"
+        @keydown.enter.prevent="showProfileDetails"
+        @keydown.space.prevent="showProfileDetails"
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <path d="M9 9C10.6569 9 12 7.65685 12 6C12 4.34315 10.6569 3 9 3C7.34315 3 6 4.34315 6 6C6 7.65685 7.34315 9 9 9Z" stroke="currentColor" stroke-width="1.5"/>
@@ -48,6 +53,8 @@
       <button
         class="dropdown-item"
         @mousedown.prevent="showTasks"
+        @keydown.enter.prevent="showTasks"
+        @keydown.space.prevent="showTasks"
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <path d="M15 3H3C2.44772 3 2 3.44772 2 4V14C2 14.5523 2.44772 15 3 15H15C15.5523 15 16 14.5523 16 14V4C16 3.44772 15.5523 3 15 3Z" stroke="currentColor" stroke-width="1.5"/>
@@ -62,6 +69,8 @@
       <button
         class="dropdown-item logout"
         @mousedown.prevent="handleLogout"
+        @keydown.enter.prevent="handleLogout"
+        @keydown.space.prevent="handleLogout"
       >
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
           <path d="M7 15H4C3.44772 15 3 14.5523 3 14V4C3 3.44772 3.44772 3 4 3H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
@@ -92,7 +101,10 @@ const toggleDropdown = () => {
   isDropdownOpen.value = !isDropdownOpen.value
 }
 
-const handleBlur = () => {
+const handleFocusOut = (e) => {
+  // Keyboard users tab from the trigger into the menu items; that must not close the menu.
+  // Only close when focus leaves the whole component.
+  if (e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return
   // Delay to allow mousedown events on dropdown items to fire first
   setTimeout(() => {
     isDropdownOpen.value = false
@@ -120,25 +132,33 @@ const handleLogout = () => {
   position: relative;
 }
 
+/* Trigger sits on the dark sidebar, so it is styled for dark backgrounds. */
 .profile-button {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  padding: 0.5rem 0.875rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  background: transparent;
+  border: 1px solid var(--sidebar-border);
+  border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
   font-family: inherit;
+  color: var(--sidebar-text-active);
 }
 
 .profile-button:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--sidebar-item-hover);
+}
+
+.profile-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--sidebar-accent);
 }
 
 .avatar {
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -153,30 +173,42 @@ const handleLogout = () => {
 }
 
 .profile-name {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #0f172a;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--sidebar-text-active);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chevron {
-  color: #64748b;
-  transition: transform 0.2s ease;
+  flex-shrink: 0;
+  color: var(--sidebar-text);
+  transition: transform var(--transition-base);
+  /* Menu opens upward, so the chevron points up when closed and flips when open. */
+  transform: rotate(180deg);
 }
 
+
 .chevron-open {
-  transform: rotate(180deg);
+  transform: rotate(0deg);
 }
 
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
+  /* The trigger is pinned to the bottom of the sidebar, so opening downward would run off-screen.
+     Open upward instead. The footer has no overflow clipping, so the menu may extend past the sidebar. */
+  bottom: calc(100% + var(--space-2));
+  left: 0;
   min-width: 280px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: var(--z-dropdown);
   overflow: hidden;
 }
 
@@ -277,5 +309,23 @@ const handleLogout = () => {
   border-radius: 12px;
   min-width: 20px;
   text-align: center;
+}
+
+/* Collapsed sidebar rail (user toggle or tablet default): hide text, keep the aria-label on the
+   button, and open the menu to the right of the rail. The class lives on App's shell. Do NOT wrap it in :global(): Vue's scoped compiler drops everything after :global(...), which turned these rules into ".sidebar-collapsed { display: none }" and blanked the app. Scoped CSS only attributes the last compound, so the ancestor class still matches.
+   Not applied below 768px, where the drawer shows full labels. */
+.sidebar-collapsed .profile-button {
+  justify-content: center;
+  padding: var(--space-1);
+  border-color: transparent;
+}
+.sidebar-collapsed .profile-name,
+.sidebar-collapsed .chevron {
+  display: none;
+}
+.sidebar-collapsed .dropdown-menu {
+  /* clear the footer padding and the rail edge; the sidebar has no overflow clipping */
+  left: calc(100% + var(--space-3) + var(--space-2));
+  bottom: 0;
 }
 </style>
