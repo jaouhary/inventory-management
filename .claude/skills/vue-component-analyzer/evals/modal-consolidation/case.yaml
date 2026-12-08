@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: modal-consolidation
+expected_outcome: |
+  A plan in modal-plan.md that identifies the shared modal shell (Teleport, overlay, header/close, body, footer markup and identical CSS) across the modal components, proposes a base modal component with slots plus shared helpers like the duplicated formatDate, notes behavior differences, and modifies no source files.
